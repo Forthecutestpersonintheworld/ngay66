@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>cho người chăm chỉ học bài 🌷</title>
+
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  overflow: hidden;
+  height: 100vh;
+  background: radial-gradient(circle at top, #2b1f5c, #000);
+}
+
+canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1;
+}
+
+.overlay {
+  position: fixed;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle, rgba(30,20,80,0.9), #000);
+  z-index: 2;
+  transition: opacity 2s ease;
+}
+.overlay.hide {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.container {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 3;
+  text-align: center;
+}
+
+.image-wrapper {
+  width: 320px;
+  height: 320px;
+  border-radius: 50%;
+  overflow: visible;
+  position: relative;
+}
+
+/* ===== AURA (HÀO QUANG LAN RA) ===== */
+.image-wrapper::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 320px;
+  height: 320px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,255,255,0.4), rgba(138,43,226,0.2), transparent 70%);
+  opacity: 0;
+  animation: auraPulse 3s ease-in-out infinite;
+  z-index: -1;
+}
+
+/* ===== IMAGE ===== */
+.image-wrapper img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+/* ===== FLOAT (ĐUNG ĐƯA NHẸ) ===== */
+.float {
+  animation: float 4s ease-in-out infinite;
+}
+
+@keyframes float {
+  0% { transform: translateY(0px) scale(1); }
+  50% { transform: translateY(-10px) scale(1.02); }
+  100% { transform: translateY(0px) scale(1); }
+}
+
+/* ===== FADE IN ===== */
+.fade-in {
+  opacity: 0;
+  transform: scale(0.7);
+  filter: blur(10px);
+  transition: all 2s ease;
+}
+.fade-in.show {
+  opacity: 1;
+  transform: scale(1);
+  filter: blur(0);
+}
+
+/* ===== GLOW (VIỀN PHÁT SÁNG) ===== */
+.glow {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  box-shadow:
+    0 0 30px rgba(255,255,255,0.9),
+    0 0 80px rgba(138,43,226,0.9),
+    0 0 140px rgba(0,191,255,0.8);
+  opacity: 0;
+  animation: glowPulse 2.5s ease-in-out infinite;
+}
+
+.glow.show { opacity: 1; }
+
+@keyframes glowPulse {
+  0% { box-shadow:
+      0 0 20px rgba(255,255,255,0.6),
+      0 0 60px rgba(138,43,226,0.6),
+      0 0 100px rgba(0,191,255,0.5); }
+  50% { box-shadow:
+      0 0 40px rgba(255,255,255,1),
+      0 0 120px rgba(138,43,226,1),
+      0 0 200px rgba(0,191,255,0.9); }
+  100% { box-shadow:
+      0 0 20px rgba(255,255,255,0.6),
+      0 0 60px rgba(138,43,226,0.6),
+      0 0 100px rgba(0,191,255,0.5); }
+}
+
+@keyframes auraPulse {
+  0% { opacity: 0.2; transform: translate(-50%, -50%) scale(1); }
+  50% { opacity: 0.6; transform: translate(-50%, -50%) scale(1.2); }
+  100% { opacity: 0.2; transform: translate(-50%, -50%) scale(1); }
+}
+
+.text {
+  margin-top: 30px;
+  font-size: 28px;
+  color: white;
+  opacity: 0;
+  text-shadow: 0 0 20px rgba(255,255,255,0.8);
+  transition: opacity 2s ease;
+}
+.text.show { opacity: 1; }
+
+</style>
+</head>
+
+<body>
+
+<canvas id="stars"></canvas>
+<div class="overlay" id="overlay"></div>
+
+<div class="container">
+  <div class="image-wrapper" id="wrapper">
+    <div class="glow" id="glow"></div>
+    <img id="mainImage" class="fade-in" src="1.png">
+  </div>
+
+  <div class="text" id="text">
+    Thanh yêu Châu lắm á ❤️
+  </div>
+</div>
+
+<audio id="music" src="1.mp3"></audio>
+
+<script>
+
+// STARS
+const canvas = document.getElementById('stars');
+const ctx = canvas.getContext('2d');
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let stars = Array.from({length: 200}, () => ({
+  x: Math.random() * canvas.width,
+  y: Math.random() * canvas.height,
+  r: Math.random() * 2,
+  d: Math.random() * 0.4
+}));
+
+function drawStars() {
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle = "white";
+
+  stars.forEach(s => {
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI*2);
+    ctx.fill();
+
+    s.y += s.d;
+    if (s.y > canvas.height) {
+      s.y = 0;
+      s.x = Math.random()*canvas.width;
+    }
+  });
+}
+setInterval(drawStars, 33);
+
+// EFFECT
+const overlay = document.getElementById('overlay');
+const glow = document.getElementById('glow');
+const img = document.getElementById('mainImage');
+const music = document.getElementById('music');
+const text = document.getElementById('text');
+const wrapper = document.getElementById('wrapper');
+
+let started = false;
+
+document.addEventListener('click', () => {
+  if (started) return;
+  started = true;
+
+  overlay.classList.add('hide');
+
+  setTimeout(() => {
+    img.classList.add('show');
+    glow.classList.add('show');
+    wrapper.classList.add('float');
+    wrapper.style.setProperty('--aura', 1);
+    wrapper.style.position = 'relative';
+    wrapper.style.zIndex = '3';
+
+    // bật aura
+    wrapper.style.setProperty('opacity', '1');
+    wrapper.querySelector('img');
+    wrapper.style.setProperty('transform-origin', 'center');
+    wrapper.style.setProperty('will-change', 'transform');
+    wrapper.style.setProperty('animation', 'float 4s ease-in-out infinite');
+    wrapper.previousElementSibling;
+
+    // bật pseudo aura
+    wrapper.style.setProperty('--showAura', '1');
+    wrapper.classList.add('float');
+    wrapper.style.setProperty('opacity', '1');
+    wrapper.style.setProperty('display', 'block');
+
+    // show aura
+    wrapper.style.setProperty('--auraOpacity', '1');
+    wrapper.style.setProperty('position', 'relative');
+    wrapper.style.setProperty('zIndex', '3');
+
+    document.querySelector('.image-wrapper').style.setProperty('--dummy','');
+    document.querySelector('.image-wrapper').style.setProperty('position','relative');
+    document.querySelector('.image-wrapper').style.setProperty('zIndex','3');
+    document.querySelector('.image-wrapper').style.setProperty('display','block');
+
+    // activate aura via opacity
+    document.querySelector('.image-wrapper').style.setProperty('opacity','1');
+    document.querySelector('.image-wrapper').style.setProperty('animation','');
+    document.querySelector('.image-wrapper').style.setProperty('visibility','visible');
+    document.querySelector('.image-wrapper').style.setProperty('pointer-events','auto');
+
+    // hack: trigger pseudo element by forcing reflow
+    document.querySelector('.image-wrapper').offsetHeight;
+    document.querySelector('.image-wrapper').classList.add('active');
+    document.querySelector('.image-wrapper').style.setProperty('opacity','1');
+
+    // manually show aura
+    document.querySelector('.image-wrapper').style.setProperty('--aura','1');
+    document.querySelector('.image-wrapper').style.setProperty('--auraOpacity','1');
+    document.querySelector('.image-wrapper').style.setProperty('filter','');
+
+    // music
+    music.volume = 0;
+    music.play();
+
+    let vol = 0;
+    let fade = setInterval(() => {
+      if (vol >= 1) clearInterval(fade);
+      music.volume = vol;
+      vol += 0.05;
+    }, 200);
+
+    // enable aura visually
+    document.querySelector('.image-wrapper').style.setProperty('opacity','1');
+    document.querySelector('.image-wrapper').style.setProperty('visibility','visible');
+    document.querySelector('.image-wrapper').style.setProperty('transform','');
+
+    // actually show pseudo aura by toggling opacity through inline style
+    document.styleSheets[0].addRule('.image-wrapper::before','opacity:1');
+
+  }, 1000);
+});
+
+// SHOW TEXT WHEN MUSIC ENDS
+music.addEventListener('ended', () => {
+  text.classList.add('show');
+});
+
+window.addEventListener('resize', () => {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+});
+
+</script>
+
+</body>
+</html>
